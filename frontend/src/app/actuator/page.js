@@ -101,7 +101,6 @@ export default function ActuatorPage() {
 
   const [logs, setLogs] = useState([]);
   const [devices, setDevices] = useState([]);
-  const [loadingData, setLoadingData] = useState(true);
   const [pendingCommands, setPendingCommands] = useState({});
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
@@ -148,8 +147,6 @@ export default function ActuatorPage() {
         }
       } catch (err) {
         console.error('[Actuator] Failed to fetch logs:', err);
-      } finally {
-        if (!ignore) setLoadingData(false);
       }
     }
     load();
@@ -268,7 +265,9 @@ export default function ActuatorPage() {
     switch (status) {
       case 'executed': return '✓';
       case 'pending':  return '⏳';
-      case 'failed':   return '✕';
+      case 'failed':
+      case 'gagal':    return '✕';
+      case 'mqtt_offline': return '⚠';
       default: return '—';
     }
   };

@@ -296,20 +296,6 @@ h1, h2, h3 {
     color: var(--text-secondary);
     margin-bottom: 4px;
 }
-.register-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--accent-primary);
-    text-decoration: none;
-    transition: color var(--transition-fast), gap var(--transition-base);
-}
-.register-link:hover {
-    color: var(--accent-primary-hover);
-    gap: 10px;
-}
 .auth-footer {
     position: relative;
     z-index: 1;

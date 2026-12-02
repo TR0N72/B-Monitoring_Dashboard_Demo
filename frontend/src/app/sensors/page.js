@@ -14,7 +14,6 @@ export default function SensorNodesPage() {
   const { apiFetch } = useApi();
   const router = useRouter();
   const [devices, setDevices] = useState([]);
-  const [loadingData, setLoadingData] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ node_id: '', name: '', mac_address: '', lokasi: '', type: 'sensor_node', status: 'offline' });
   const [formError, setFormError] = useState('');
@@ -94,8 +93,6 @@ export default function SensorNodesPage() {
         }
       } catch (err) {
         console.error('Failed to fetch devices:', err);
-      } finally {
-        setLoadingData(false);
       }
     }
     fetchDevices();

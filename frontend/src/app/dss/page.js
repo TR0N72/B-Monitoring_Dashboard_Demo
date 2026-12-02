@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { useApi } from '@/hooks/useApi';
@@ -43,36 +43,6 @@ function ScoreGauge({ score, recommendation }) {
   );
 }
 
-function MembershipBar({ label, memberships, colorMap }) {
-  const entries = Object.entries(memberships || {});
-  const dominant = entries.reduce((a, b) => (b[1] > a[1] ? b : a), ['', 0]);
-
-  return (
-    <div className="membership-bar-card">
-      <div className="membership-bar-header">
-        <span className="membership-bar-label">{label}</span>
-        <span className="membership-bar-dominant">{dominant[0]}</span>
-      </div>
-      <div className="membership-bar-tracks">
-        {entries.map(([name, value]) => (
-          <div key={name} className="membership-track">
-            <div className="membership-track-label">
-              <span>{name}</span>
-              <span>{(value * 100).toFixed(0)}%</span>
-            </div>
-            <div className="membership-track-bg">
-              <div className="membership-track-fill" style={{
-                width: `${value * 100}%`,
-                backgroundColor: colorMap[name] || 'var(--accent-blue)',
-              }} />
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 export default function DSSPage() {
   const { isAuthenticated, loading: authLoading } = useAuth();
   const { apiFetch } = useApi();
@@ -80,7 +50,6 @@ export default function DSSPage() {
   const router = useRouter();
   const [history, setHistory] = useState([]);
   const [latestDSS, setLatestDSS] = useState(null);
-  const [loadingData, setLoadingData] = useState(true);
 
   useEffect(() => {
     if (!authLoading && !isAuthenticated) router.push('/login');
@@ -102,8 +71,6 @@ export default function DSSPage() {
         }
       } catch (err) {
         console.error('Failed to fetch DSS history:', err);
-      } finally {
-        if (!ignore) setLoadingData(false);
       }
     }
     load();

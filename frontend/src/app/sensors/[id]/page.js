@@ -136,7 +136,6 @@ export default function NodeDetailsPage() {
   const avgTemp = temps.length ? (temps.reduce((a, b) => a + b, 0) / temps.length).toFixed(1) : '—';
   const avgSal = salts.length ? (salts.reduce((a, b) => a + b, 0) / salts.length).toFixed(1) : '—';
   const last = readings[0];
-  const lastRssi = last?.rssi != null ? last.rssi : '—';
   const lastSeen = last ? formatRelative(last.recorded_at) : (d.last_seen ? formatRelative(d.last_seen) : '—');
 
   return (

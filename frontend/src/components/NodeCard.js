@@ -23,17 +23,6 @@ function dssClass(rec) {
   return '';
 }
 
-function cycleBadgeClass(status) {
-  if (!status) return '';
-  const s = String(status).toUpperCase();
-  if (s === 'FILL') return 'cycle-fill';
-  if (s === 'SETTLE') return 'cycle-settle';
-  if (s === 'MEASURE') return 'cycle-measure';
-  if (s === 'DRAIN') return 'cycle-drain';
-  if (s === 'IDLE') return 'cycle-idle';
-  return '';
-}
-
 function metricBox(label, value, unit = '', className = '') {
   if (value === null || value === undefined) return null;
   return (
@@ -92,7 +81,6 @@ export default function NodeCard({ device, initialReading }) {
     );
   }
 
-  const isFinal = r.is_final === true || r.is_final === 1;
   const score = r.dss_score ?? null;
   const rec = r.dss_recommendation ?? null;
 

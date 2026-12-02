@@ -115,7 +115,7 @@ export default function SystemConfigPage() {
         setToastType('error');
         setToastMessage(errData.error || 'Failed to save thresholds');
       }
-    } catch (err) {
+    } catch {
       setToastType('error');
       setToastMessage('Network error — could not save');
     } finally {

@@ -3,8 +3,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { useAuth } from '@/context/AuthContext';
 
-const POLL_INTERVAL_MS = 10000;
-
 const LEVEL_COLORS = {
   bahaya: '#dc2626',
   waspada: '#f59e0b',
@@ -54,7 +52,7 @@ export default function TopAppBar() {
         setAlerts(newAlerts);
         setHasNew(newAlerts.some(a => a.level_peringatan !== 'normal'));
         delay = 10000;
-      } catch (_) {
+      } catch {
         delay = Math.min(delay * 2, MAX_DELAY);
       } finally {
         if (!cancelled) timeoutId = setTimeout(fetchAlerts, delay);
