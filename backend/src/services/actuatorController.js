@@ -274,10 +274,7 @@ async function evaluateAndActuate({ mqttClient, deviceId, nodeId, fuzzyResult, r
 
 module.exports = {
   evaluateAndActuate,
-  dispatchActuatorCommand,
   abortSequence,
   ACTUATOR_ACTIONS,
   ACTION_CMD,
-  DSS_THRESHOLD_WASPADA,
-  DSS_THRESHOLD_BAHAYA,
 };

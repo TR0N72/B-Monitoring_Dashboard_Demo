@@ -4,7 +4,7 @@ const { sendTelegramAlert } = require('../config/telegram');
 let io = null;
 
 function initSocket(httpServer) {
-  const allowedOrigins = (process.env.CORS_ORIGIN || process.env.FRONTEND_URL || 'http://localhost:3000,http://localhost:3002')
+  const allowedOrigins = (process.env.CORS_ORIGIN || process.env.FRONTEND_URL || 'http://localhost:3000,http://localhost:8080')
     .split(',')
     .map(o => o.trim());
 
@@ -110,29 +110,12 @@ async function broadcastAlert(alertData) {
   }
 }
 
-function broadcastDeviceStatus(statusData) {
-  if (!io) return;
-  io.to('alerts').emit('device_status', {
-    ...statusData,
-    timestamp: new Date().toISOString(),
-  });
-}
-
-function getIO() {
+function getIo() {
   return io;
-}
-
-function getConnectedClients() {
-  if (!io) return 0;
-  const room = io.sockets.adapter.rooms.get('alerts');
-  return room ? room.size : 0;
 }
 
 module.exports = {
   initSocket,
   broadcastAlert,
-  broadcastDeviceStatus,
-  getIO,
-  getIo: getIO,
-  getConnectedClients,
+  getIo,
 };

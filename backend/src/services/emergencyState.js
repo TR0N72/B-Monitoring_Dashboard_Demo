@@ -279,5 +279,4 @@ module.exports = {
   getAllEmergencyStates,
   getDeviceState,
   FAILSAFE_VERIFY_WINDOW_MS,
-  VIBRATION_THRESHOLD,
 };

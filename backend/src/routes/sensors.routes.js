@@ -1,6 +1,6 @@
 const express = require('express');
 const { getPool } = require('../config/db');
-const { endOfDay } = require('../services/dateRange');
+const { startOfDay, endOfDay } = require('../services/dateRange');
 const { authenticate } = require('../middleware/auth');
 const router = express.Router();
 
@@ -100,7 +100,7 @@ router.get('/history', async (req, res) => {
     }
     if (start_date) {
       query += ` AND sd.recorded_at >= ?`;
-      params.push(start_date);
+      params.push(startOfDay(start_date));
     }
     if (end_date) {
       query += ` AND sd.recorded_at <= ?`;

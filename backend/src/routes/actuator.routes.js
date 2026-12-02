@@ -2,7 +2,7 @@
 
 const express    = require('express');
 const { getPool } = require('../config/db');
-const { endOfDay } = require('../services/dateRange');
+const { startOfDay, endOfDay } = require('../services/dateRange');
 const { authenticate, authorize } = require('../middleware/auth');
 const { publishMQTT }             = require('../config/mqtt');
 const { ACTUATOR_ACTIONS, ACTION_CMD, abortSequence } = require('../services/actuatorController');
@@ -66,7 +66,11 @@ router.post('/command', authorize('admin'), async (req, res) => {
       abortSequence(internalId);
     }
 
-    publishMQTT(`tambak/${nodeId}/actuator/command`, { aksi, cmd: ACTION_CMD[aksi], command_id: result.insertId }, { qos: 1 });
+    const sent = publishMQTT(`tambak/${nodeId}/actuator/command`, { aksi, cmd: ACTION_CMD[aksi], command_id: result.insertId }, { qos: 1 });
+    if (!sent) {
+      await pool.execute("UPDATE actuator_logs SET status = 'mqtt_offline' WHERE id = ?", [result.insertId]);
+      return res.status(503).json({ error: 'Broker MQTT putus; perintah tidak terkirim.', command_id: result.insertId });
+    }
 
     return res.status(202).json({
       message   : 'Command sent successfully',
@@ -112,7 +116,7 @@ router.get('/logs', async (req, res) => {
     }
     if (start_date) {
       query += ` AND a.executed_at >= ?`;
-      params.push(start_date);
+      params.push(startOfDay(start_date));
     }
     if (end_date) {
       query += ` AND a.executed_at <= ?`;
@@ -176,6 +180,13 @@ router.post('/emergency/reset/:device_id', authorize('admin'), async (req, res) 
       return res.status(404).json({ error: 'Device not found' });
     }
 
+    // Reset dulu: bila ditolak (mesin masih bergetar) tak boleh ada log audit palsu.
+    try {
+      resetEmergencyState(deviceId);
+    } catch (e) {
+      return res.status(409).json({ error: e.message });
+    }
+
     await pool.execute(
       `INSERT INTO alert_logs
          (device_id, parameter, measured_value, threshold_min, threshold_max, level_peringatan, pesan_notifikasi, acknowledged)
@@ -189,8 +200,6 @@ router.post('/emergency/reset/:device_id', authorize('admin'), async (req, res) 
         true,
       ]
     );
-
-    resetEmergencyState(deviceId);
 
     return res.json({
       message    : `Emergency state for device ${device.node_id} has been reset`,

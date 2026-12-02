@@ -1,6 +1,15 @@
 'use strict';
-// end_date berupa tanggal saja (YYYY-MM-DD) harus mencakup seluruh hari itu; tanpa ini MySQL membacanya 00:00:00.
-const endOfDay = (s) => (typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) ? `${s} 23:59:59` : s);
+// DB menyimpan UTC; tanggal saja (YYYY-MM-DD) dibaca sebagai hari WIB agar cocok dengan jam yang dilihat pengguna.
+// shortcut: offset tetap (WIB tanpa DST), ubah lewat BMON_TZ_OFFSET_HOURS bila lokasi lain.
+const OFFSET_H = Number(process.env.BMON_TZ_OFFSET_HOURS ?? 7) || 0;
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+const bound = (s, h, m, sec) => {
+  if (typeof s !== 'string' || !DAY_RE.test(s)) return s;
+  const [y, mo, d] = s.split('-').map(Number);
+  return new Date(Date.UTC(y, mo - 1, d, h - OFFSET_H, m, sec)).toISOString().slice(0, 19).replace('T', ' ');
+};
+const startOfDay = (s) => bound(s, 0, 0, 0);
+const endOfDay = (s) => bound(s, 23, 59, 59);
 const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})([ T]\d{2}:\d{2}(:\d{2}(\.\d+)?)?)?$/;
 // Tanggal kalender nyata? (menolak 2026-13-45 yang lolos regex)
 const validDate = (s) => {
@@ -18,4 +27,4 @@ const dateGuard = (req, res, next) => {
   }
   next();
 };
-module.exports = { endOfDay, validDate, dateGuard };
+module.exports = { startOfDay, endOfDay, validDate, dateGuard };

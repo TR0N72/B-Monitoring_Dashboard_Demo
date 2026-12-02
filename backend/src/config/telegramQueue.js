@@ -583,12 +583,4 @@ module.exports = {
   loadPersisted,
   invalidateRouteCache,
   PRIORITY,
-  escapeMarkdownV2,
-  escapeCode,
-  escapeHtml,
-  stripMarkdownEscapes,
-  RateLimitError,
-  InvalidChatError,
-  TelegramParseError,
-  formatAlertMessage,
 };

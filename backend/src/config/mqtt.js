@@ -415,9 +415,10 @@ async function handleActuatorStatus(nodeId, payload) {
 function publishMQTT(topic, message, options = {}) {
   if (client && client.connected) {
     client.publish(topic, JSON.stringify(message), { qos: options.qos ?? 1 });
-  } else {
-    console.warn('[MQTT] Client not connected — cannot publish.');
+    return true;
   }
+  console.warn('[MQTT] Client not connected — cannot publish.');
+  return false;
 }
 
 function closeMQTT() {

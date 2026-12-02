@@ -2,7 +2,7 @@
 
 const express              = require('express');
 const { getPool }          = require('../config/db');
-const { endOfDay }         = require('../services/dateRange');
+const { startOfDay, endOfDay } = require('../services/dateRange');
 const { authenticate }     = require('../middleware/auth');
 const { processFuzzy, getRuleDefinitions, MEMBERSHIP_SPEC } = require('../services/fuzzyDSS');
 
@@ -118,7 +118,7 @@ router.get('/', async (req, res) => {
     }
     if (start_date) {
       query += ` AND f.created_at >= ?`;
-      params.push(start_date);
+      params.push(startOfDay(start_date));
     }
     if (end_date) {
       query += ` AND f.created_at <= ?`;

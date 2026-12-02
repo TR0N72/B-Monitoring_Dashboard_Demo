@@ -94,7 +94,7 @@ jest.mock('../config/db', () => ({
   initMySQL: jest.fn().mockResolvedValue(undefined),
   closeMySQL: jest.fn().mockResolvedValue(undefined),
 }));
-jest.mock('../config/mqtt', () => ({ initMQTT: jest.fn(), closeMQTT: jest.fn(), publishMQTT: jest.fn(), getMQTTClient: jest.fn(() => ({})) }));
+jest.mock('../config/mqtt', () => ({ initMQTT: jest.fn(), closeMQTT: jest.fn(), publishMQTT: jest.fn(() => true), getMQTTClient: jest.fn(() => ({})) }));
 jest.mock('../config/telegram', () => ({
   verifyBot: jest.fn(),
   sendTelegramMessage: jest.fn().mockResolvedValue(true),

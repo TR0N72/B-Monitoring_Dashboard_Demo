@@ -1,7 +1,7 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const rateLimit = require('express-rate-limit');
+const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
 const { getPool } = require('../config/db');
 const { authenticate, authorize, JWT_SECRET } = require('../middleware/auth');
 const { revoke } = require('../services/tokenBlacklist');
@@ -9,10 +9,12 @@ const { passwordError } = require('../services/passwordPolicy');
 const { invalidate } = require('../services/userGuard');
 const router = express.Router();
 
-// Max 10 login attempts per 15 minutes per IP
+// Max 10 failed logins per 15 minutes per username+IP. Username in the key: under Docker Desktop all clients share one IP,
+// so an IP-only key lets one wrong-password user lock out everyone.
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 10,
+  keyGenerator: (req) => `${String(req.body?.username ?? '').toLowerCase().slice(0, 64)}|${ipKeyGenerator(req.ip)}`,
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Terlalu banyak percobaan login. Coba lagi dalam 15 menit.' },

@@ -64,9 +64,12 @@ test('passwordError: <8, >72 byte, bukan string ditolak; normal lolos', () => {
   expect(passwordError('12345678')).toBeNull();
 });
 
-test('endOfDay: tanggal saja mencakup seluruh hari, timestamp lain dibiarkan', () => {
-  const { endOfDay } = require('../services/dateRange');
-  expect(endOfDay('2026-11-22')).toBe('2026-11-22 23:59:59');
+test('startOfDay/endOfDay: tanggal saja = satu hari WIB (UTC+7), timestamp lain dibiarkan', () => {
+  const { startOfDay, endOfDay } = require('../services/dateRange');
+  expect(startOfDay('2026-11-22')).toBe('2026-11-21 17:00:00');
+  expect(endOfDay('2026-11-22')).toBe('2026-11-22 16:59:59');
+  expect(startOfDay('2026-01-01')).toBe('2025-12-31 17:00:00'); // lintas tahun
+  expect(startOfDay('2026-11-22 10:00:00')).toBe('2026-11-22 10:00:00');
   expect(endOfDay('2026-11-22 10:00:00')).toBe('2026-11-22 10:00:00');
   expect(endOfDay(undefined)).toBeUndefined();
 });

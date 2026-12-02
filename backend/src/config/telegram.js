@@ -35,11 +35,6 @@ async function sendTelegramMessage(text) {
   }
 }
 
-function sendEmergencyAlert({ node_id, message, deviceId = null }) {
-  tq.sendEmergency({ deviceId, nodeId: node_id, message });
-  return Promise.resolve(null);
-}
-
 async function verifyBot() {
   if (!BOT_TOKEN) {
     console.warn('[Telegram] No bot token configured');
@@ -64,9 +59,5 @@ async function verifyBot() {
 module.exports = {
   sendTelegramAlert,
   sendTelegramMessage,
-  sendEmergencyAlert,
   verifyBot,
-  getQueueStatus    : tq.getQueueStatus,
-  invalidateRouteCache: tq.invalidateRouteCache,
-  PRIORITY          : tq.PRIORITY,
 };

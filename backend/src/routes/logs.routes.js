@@ -1,6 +1,6 @@
 const express = require('express');
 const { getPool } = require('../config/db');
-const { endOfDay } = require('../services/dateRange');
+const { startOfDay, endOfDay } = require('../services/dateRange');
 const { authenticate } = require('../middleware/auth');
 const router = express.Router();
 router.use(authenticate);
@@ -28,7 +28,7 @@ router.get('/', async (req, res) => {
     }
     if (start_date) {
       conditions.push('al.created_at >= ?');
-      params.push(start_date);
+      params.push(startOfDay(start_date));
     }
     if (end_date) {
       conditions.push('al.created_at <= ?');
@@ -118,7 +118,7 @@ router.get('/export', async (req, res) => {
     }
     if (start_date) {
       conditions.push(`${prefix}.${timeCol} >= ?`);
-      params.push(start_date.length === 10 ? `${start_date} 00:00:00` : start_date);
+      params.push(startOfDay(start_date));
     }
     if (end_date) {
       conditions.push(`${prefix}.${timeCol} <= ?`);

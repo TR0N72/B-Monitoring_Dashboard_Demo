@@ -2,7 +2,7 @@
 
 const express = require('express');
 const { getPool } = require('../config/db');
-const { endOfDay } = require('../services/dateRange');
+const { startOfDay, endOfDay } = require('../services/dateRange');
 const { authenticate, authorize } = require('../middleware/auth');
 const router = express.Router();
 
@@ -82,7 +82,7 @@ router.get('/detections', authenticate, async (req, res) => {
 
     if (start_date) {
       whereClause += ' AND a.created_at >= ?';
-      params.push(start_date);
+      params.push(startOfDay(start_date));
     }
     if (end_date) {
       whereClause += ' AND a.created_at <= ?';

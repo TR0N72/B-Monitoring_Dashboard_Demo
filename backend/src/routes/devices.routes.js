@@ -3,6 +3,8 @@ const { getPool } = require('../config/db');
 const { authenticate, authorize } = require('../middleware/auth');
 const router = express.Router();
 router.use(authenticate);
+// Sama dengan seed startup di config/db.js dan UI /config.
+const DEFAULT_THRESHOLDS = [['suhu', 18.5, 28.0], ['salinitas', 10.0, 35.0], ['turbidity', 0.0, 25.0]];
 router.get('/', async (req, res) => {
   try {
     const pool = getPool();
@@ -44,6 +46,14 @@ router.post('/', authorize('admin'), async (req, res) => {
       'INSERT INTO devices (node_id, name, type, mac_address, lokasi) VALUES (?, ?, ?, ?, ?)',
       [node_id, name, deviceType, mac_address || null, lokasi || null]
     );
+    if (deviceType === 'sensor_node') {
+      for (const [parameter, lo, hi] of DEFAULT_THRESHOLDS) {
+        await pool.execute(
+          'INSERT IGNORE INTO threshold_config (device_id, user_id, parameter, batas_bawah, batas_atas) VALUES (?, ?, ?, ?, ?)',
+          [result.insertId, req.user.id, parameter, lo, hi]
+        );
+      }
+    }
     res.status(201).json({
       message: 'Device registered successfully',
       device: { id: result.insertId, node_id, name, type: deviceType },
