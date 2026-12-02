@@ -1,8 +1,15 @@
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   mysql:
     image: mysql:8.0
     container_name: bmonitor-mysql
     restart: unless-stopped
+    logging: *logging
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set in .env}
       MYSQL_DATABASE: ${MYSQL_DATABASE}
@@ -23,9 +30,10 @@ services:
     image: eclipse-mosquitto:2
     container_name: bmonitor-mosquitto
     restart: unless-stopped
+    logging: *logging
     ports:
       - "1883:1883"
-      - "9001:9001"
+      - "127.0.0.1:9001:9001"
     volumes:
       - ./docker/mosquitto:/mosquitto/config:ro
       - mosquitto_data:/mosquitto/data
@@ -35,6 +43,7 @@ services:
     image: grafana/grafana-oss:latest
     container_name: bmonitor-grafana
     restart: unless-stopped
+    logging: *logging
     environment:
       GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER}
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set in .env}
@@ -64,6 +73,7 @@ services:
       context: ./backend
     container_name: bmonitor-backend
     restart: unless-stopped
+    logging: *logging
     ports:
       - "127.0.0.1:3001:3001"
     environment:
@@ -89,6 +99,7 @@ services:
       context: ./ai-service
     container_name: bmonitor-ai
     restart: unless-stopped
+    logging: *logging
     # internal only: reached by backend at http://ai:8000, no host port
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health')"]
@@ -106,6 +117,7 @@ services:
         NEXT_PUBLIC_GRAFANA_URL: /grafana
     container_name: bmonitor-frontend
     restart: unless-stopped
+    logging: *logging
     # internal only: reached by nginx at http://frontend:3000. No host port: bare Next.js has no /api routing.
     depends_on:
       - backend
@@ -114,6 +126,7 @@ services:
     image: nginx:1.27-alpine
     container_name: bmonitor-nginx
     restart: unless-stopped
+    logging: *logging
     ports:
       - "8080:80"
     volumes:

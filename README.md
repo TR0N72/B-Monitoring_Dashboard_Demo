@@ -105,6 +105,7 @@ All settings live in `.env` (template: [.env.example](.env.example)). Values tha
 | `DEVICE_OFFLINE_SEC` | 90 | Seconds without data before a device turns `offline` |
 | `AI_MIN_CONFIDENCE` | 0.6 | AI results below this are stored but not used by the DSS |
 | `CHAMBER_NODES` | `N1` | Nodes that can raise a BAHAYA (danger) notification |
+| `SENSOR_RETENTION_DAYS` | `0` (off) | Days of raw `sensor_data` to keep. Above 0, rows older than this are deleted, but only after they are rolled up into `sensor_hourly` |
 
 After changing `.env` or backend code, recreate the container: `docker compose up -d --build backend`.
 
@@ -144,7 +145,6 @@ Fullstack (backend, frontend, database, infrastructure): Hafiizh, NIM 2112012313
 
 - **Gateway to broker.** The gateway firmware points at a fixed broker IP that changes when the laptop changes network. Data stopped on 2026-11-17. Use a fixed IP on a private router or hotspot and reflash. A real `START_CYCLE` test is pending.
 - **Sensor change.** The pH sensor was dropped. `jarak_cm` (ultrasonic distance from sensor to water surface) is stored and shown, with no threshold or alert yet because the prototype geometry is not verified. The `ph_level` column is removed by an automatic migration at backend start, and a `ph` field in a payload is ignored.
-- **`operator` role.** Some endpoints allow `admin` or `operator`, but `users.role` only stores `admin` or `user`, so only admins can use them in practice.
 - **Seed data.** `init.sql` still seeds four demo devices (`ESP32-NODE-01..03`, `LORA-GW-01`) next to `N1`. Delete them in the Sensor Nodes page if you do not want them.
 - **Lockfiles.** `package-lock.json` files carry line-ending noise from Windows.
 - **AI accuracy.** The model is validated on 50 test images (50 correct), cross-validated accuracy 80.8%. Real pond photos are not evaluated yet.
