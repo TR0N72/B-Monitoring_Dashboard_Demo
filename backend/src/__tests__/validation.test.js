@@ -36,6 +36,7 @@ describe('dateGuard + errorHandler', () => {
 describe('seed ambang default (db.js)', () => {
   test('INSERT IGNORE ke threshold_config untuk 3 parameter, tanpa menimpa', async () => {
     jest.resetModules();
+    process.env.MYSQL_USER = 'u'; process.env.MYSQL_PASSWORD = 'p';
     const sqls = [];
     const conn = { execute: async () => [[]], query: async (s) => { sqls.push(String(s)); return [[]]; }, release() {} };
     jest.doMock('mysql2/promise', () => ({ createPool: () => ({ getConnection: async () => conn, end: async () => {} }) }));

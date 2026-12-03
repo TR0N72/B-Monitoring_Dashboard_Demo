@@ -1,12 +1,15 @@
 const mysql = require('mysql2/promise');
 let pool = null;
 async function initMySQL() {
+  for (const k of ['MYSQL_USER', 'MYSQL_PASSWORD']) {
+    if (!process.env[k]) throw new Error(`${k} wajib diisi di .env`);
+  }
   pool = mysql.createPool({
     host: process.env.MYSQL_HOST || 'localhost',
     port: parseInt(process.env.MYSQL_PORT, 10) || 3306,
     database: process.env.MYSQL_DATABASE || 'bmonitor',
-    user: process.env.MYSQL_USER || 'bmonitor_user',
-    password: process.env.MYSQL_PASSWORD || 'bmonitor_pass',
+    user: process.env.MYSQL_USER,
+    password: process.env.MYSQL_PASSWORD,
     waitForConnections: true,
     connectionLimit: Number(process.env.MYSQL_POOL_SIZE) > 0 ? Number(process.env.MYSQL_POOL_SIZE) : 10,
     queueLimit: 0,

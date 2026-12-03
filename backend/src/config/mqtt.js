@@ -28,8 +28,12 @@ function initMQTT() {
   return new Promise((resolve) => {
     const host     = process.env.MQTT_HOST || 'mqtt://localhost';
     const port     = process.env.MQTT_PORT || 1883;
-    const username = process.env.MQTT_USER || 'admin';
-    const password = process.env.MQTT_PASSWORD || 'admin';
+    const username = process.env.MQTT_USER;
+    const password = process.env.MQTT_PASSWORD;
+    if (!username || !password) {
+      console.error('MQTT_USER dan MQTT_PASSWORD wajib diisi di .env; MQTT tidak dijalankan');
+      return resolve();
+    }
 
     client = mqtt.connect(`${host}:${port}`, {
       username,
