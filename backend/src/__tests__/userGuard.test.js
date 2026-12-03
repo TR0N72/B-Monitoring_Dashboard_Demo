@@ -42,10 +42,10 @@ test('akun valid lolos; hasil di-cache (1 kueri untuk 2 request)', async () => {
   expect(mockQuery).toHaveBeenCalledTimes(1);
 });
 
-test('DB error saat cek akun -> fail-open pakai klaim token', async () => {
+test('DB error saat cek akun -> fail-closed 503 (klaim token tidak dipercaya)', async () => {
   mockQuery.mockRejectedValueOnce(new Error('db down'));
   mockExecute.mockResolvedValue([[], {}]);
-  expect((await request(app).get('/api/users').set('Authorization', tok())).status).toBe(200);
+  expect((await request(app).get('/api/users').set('Authorization', tok())).status).toBe(503);
 });
 
 test('POST/PUT /api/users menolak password pendek', async () => {

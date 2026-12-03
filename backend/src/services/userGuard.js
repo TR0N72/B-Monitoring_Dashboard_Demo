@@ -1,5 +1,5 @@
 'use strict';
-// Per-process 30s user cache (updated_at invalidation); DB errors fail open to token claims.
+// Per-process 30s user cache (updated_at invalidation); DB errors propagate (caller fails closed).
 const { getPool } = require('../config/db');
 
 const TTL_MS = 30 * 1000;
@@ -17,13 +17,7 @@ async function lookup(id) {
 }
 
 async function resolveUser(decoded) {
-  let row;
-  try {
-    row = await lookup(Number(decoded.id));
-  } catch (err) {
-    console.error('[AUTH] cek akun gagal, pakai klaim token:', err.message);
-    return decoded;
-  }
+  const row = await lookup(Number(decoded.id));
   if (!row || decoded.iat < row.ts) return null;
   return { ...decoded, role: row.role };
 }

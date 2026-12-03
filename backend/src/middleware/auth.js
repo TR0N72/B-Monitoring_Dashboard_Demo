@@ -20,7 +20,13 @@ async function authenticate(req, res, next) {
   }
   try {
     const decoded = jwt.verify(token, JWT_SECRET);
-    const user = await resolveUser(decoded);
+    let user;
+    try {
+      user = await resolveUser(decoded);
+    } catch (err) {
+      console.error('[AUTH] cek akun gagal:', err.message);
+      return res.status(503).json({ error: 'Authentication service unavailable. Try again.' });
+    }
     if (!user) return res.status(401).json({ error: 'Account changed or removed. Please login again.' });
     req.user = user;
     next();

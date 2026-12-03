@@ -3,6 +3,7 @@ process.env.JWT_SECRET = 'bmonitor_dev_secret';
 process.env.TELEGRAM_BOT_TOKEN = 'test-token';
 const mockExecute = jest.fn();
 jest.mock('../config/db', () => ({ getPool: jest.fn(() => ({ execute: mockExecute, query: jest.fn() })) }));
+jest.mock('../services/userGuard', () => ({ resolveUser: async (d) => d, invalidate: () => {} })); // fokus tes bukan cek akun
 
 const request = require('supertest');
 const express = require('express');
