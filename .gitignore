@@ -4,12 +4,11 @@ document/
 docs/
 .worktrees/
 
-# Markdown & compiled docs (keep README and ops runbook)
+# Markdown & compiled docs (keep README only)
 *.md
 *.docx
 *.pdf
 !/README.md
-!/docker/ops/RUNBOOK.md
 
 # Secrets & environment
 .env
