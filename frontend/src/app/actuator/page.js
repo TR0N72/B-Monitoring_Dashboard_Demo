@@ -156,10 +156,15 @@ export default function ActuatorPage() {
   useEffect(() => {
     if (!isAuthenticated) return;
     const unsub = subscribe('actuator:status', (data) => {
-      setLogs((prev) => [{
-        ...data,
-        executed_at: data.executed_at || new Date().toISOString(),
-      }, ...prev].slice(0, 100));
+      const id = data.command_id ?? data.id;
+      setLogs((prev) => {
+        const entry = { ...data, id, executed_at: data.executed_at || new Date().toISOString() };
+        const i = id == null ? -1 : prev.findIndex((l) => l.id === id);
+        if (i < 0) return [entry, ...prev].slice(0, 100);
+        const next = [...prev];
+        next[i] = { ...next[i], ...entry };
+        return next;
+      });
 
       if (data.aksi) {
         setPendingCommands((prev) => {

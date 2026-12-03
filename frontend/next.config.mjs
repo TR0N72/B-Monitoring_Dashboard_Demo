@@ -6,9 +6,6 @@ const __dirname = path.dirname(__filename);
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  env: {
-    GRAFANA_URL: "http://localhost:3000",
-  },
   turbopack: {
     root: __dirname,
   },

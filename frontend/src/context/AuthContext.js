@@ -28,9 +28,9 @@ export function AuthProvider({ children }) {
       credentials: 'include',
       body: JSON.stringify({ username, password }),
     });
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      throw new Error(data.error || 'Login failed');
+      throw new Error(data.error || `Login failed (HTTP ${res.status})`);
     }
     setUser(data.user);
     return data;

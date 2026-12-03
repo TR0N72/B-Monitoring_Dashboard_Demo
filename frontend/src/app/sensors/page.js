@@ -56,26 +56,35 @@ export default function SensorNodesPage() {
   async function saveDevice(e) {
     e.preventDefault();
     setFormError('');
-    const res = editing
-      ? await apiFetch(`/api/devices/${editing.id}`, {
-          method: 'PUT',
-          body: JSON.stringify({ name: form.name, type: form.type, status: form.status, mac_address: form.mac_address, lokasi: form.lokasi }),
-        })
-      : await apiFetch('/api/devices', { method: 'POST', body: JSON.stringify(form) });
-    if (!res.ok) {
-      const j = await res.json().catch(() => ({}));
-      setFormError(j.error || (editing ? 'Failed to update device.' : 'Failed to add device.'));
-      return;
+    try {
+      const res = editing
+        ? await apiFetch(`/api/devices/${editing.id}`, {
+            method: 'PUT',
+            body: JSON.stringify({ name: form.name, type: form.type, status: form.status, mac_address: form.mac_address, lokasi: form.lokasi }),
+          })
+        : await apiFetch('/api/devices', { method: 'POST', body: JSON.stringify(form) });
+      if (!res.ok) {
+        const j = await res.json().catch(() => ({}));
+        setFormError(j.error || (editing ? 'Failed to update device.' : 'Failed to add device.'));
+        return;
+      }
+      closeForm();
+      await loadDevices();
+    } catch {
+      setFormError('Network error: could not save device.');
     }
-    closeForm();
-    await loadDevices();
   }
 
   async function removeDevice(e, device) {
     e.stopPropagation();
     if (!window.confirm(`Delete device "${device.name || device.node_id}"? Sensor history is removed too.`)) return;
-    const res = await apiFetch(`/api/devices/${device.id}`, { method: 'DELETE' });
-    if (res.ok) await loadDevices();
+    try {
+      const res = await apiFetch(`/api/devices/${device.id}`, { method: 'DELETE' });
+      if (res.ok) await loadDevices();
+      else window.alert('Failed to delete device.');
+    } catch {
+      window.alert('Network error: could not delete device.');
+    }
   }
 
   useEffect(() => {

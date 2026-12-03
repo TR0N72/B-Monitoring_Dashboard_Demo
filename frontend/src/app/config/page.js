@@ -25,6 +25,7 @@ export default function SystemConfigPage() {
   const [toastType, setToastType] = useState('success');
   const [toastMessage, setToastMessage] = useState('');
   const [saving, setSaving] = useState(false);
+  const [loadedDeviceId, setLoadedDeviceId] = useState('');
 
   useEffect(() => {
     if (!authLoading && !isAuthenticated) router.push('/login');
@@ -52,9 +53,11 @@ export default function SystemConfigPage() {
 
   useEffect(() => {
     if (!isAuthenticated || !selectedDeviceId) return;
+    let ignore = false;
     async function fetchThresholds() {
       try {
         const res = await apiFetch(`/api/config/thresholds/${selectedDeviceId}`);
+        if (ignore) return;
         if (res.ok) {
           const data = await res.json();
           if (data.thresholds && data.thresholds.length > 0) {
@@ -72,14 +75,14 @@ export default function SystemConfigPage() {
           } else {
             setThresholds(defaultThresholds);
           }
-        } else {
-          setThresholds(defaultThresholds);
+          setLoadedDeviceId(selectedDeviceId);
         }
       } catch (err) {
         console.error('Failed to fetch thresholds:', err);
       }
     }
     fetchThresholds();
+    return () => { ignore = true; };
   }, [isAuthenticated, selectedDeviceId, apiFetch]);
 
   const updateThreshold = (param, field, value) => {
@@ -201,7 +204,7 @@ export default function SystemConfigPage() {
                 ))}
               </div>
               <div className="config-footer">
-                <button className="save-config-btn" onClick={handleSave} disabled={saving}>
+                <button className="save-config-btn" onClick={handleSave} disabled={saving || loadedDeviceId !== selectedDeviceId}>
                   <img src="/icons/save.svg" alt="Save Icon" />
                   <span>{saving ? 'Saving...' : 'Save Configuration'}</span>
                 </button>

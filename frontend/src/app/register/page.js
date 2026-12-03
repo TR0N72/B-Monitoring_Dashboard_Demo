@@ -42,8 +42,8 @@ export default function RegisterPage() {
         method: 'POST',
         body: JSON.stringify({ name, username, password, role: 'user', kontak_telegram: telegramId }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Registration failed');
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Registration failed (HTTP ${res.status})`);
 
       setSuccess('Worker registered successfully. Redirecting to login…');
       setTimeout(() => router.push('/login'), 1800);
