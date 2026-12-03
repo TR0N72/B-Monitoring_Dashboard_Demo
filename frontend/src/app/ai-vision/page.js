@@ -26,7 +26,7 @@ export default function AIVisionPage() {
   const [history, setHistory] = useState([]);
 
   useEffect(() => {
-    if (!authLoading && !isAuthenticated) router.push('/login');
+    if (!authLoading && !isAuthenticated) router.replace('/login');
   }, [authLoading, isAuthenticated, router]);
 
   useEffect(() => {

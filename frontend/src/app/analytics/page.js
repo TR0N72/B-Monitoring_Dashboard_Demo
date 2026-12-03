@@ -27,7 +27,7 @@ export default function AnalyticsPage() {
   const [byNode, setByNode] = useState([]);
 
   useEffect(() => {
-    if (!authLoading && !isAuthenticated) router.push('/login');
+    if (!authLoading && !isAuthenticated) router.replace('/login');
   }, [authLoading, isAuthenticated, router]);
 
   useEffect(() => {

@@ -52,7 +52,7 @@ export default function DSSPage() {
   const [latestDSS, setLatestDSS] = useState(null);
 
   useEffect(() => {
-    if (!authLoading && !isAuthenticated) router.push('/login');
+    if (!authLoading && !isAuthenticated) router.replace('/login');
   }, [authLoading, isAuthenticated, router]);
 
   useEffect(() => {

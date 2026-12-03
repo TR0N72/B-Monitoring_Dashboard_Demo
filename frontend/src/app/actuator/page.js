@@ -110,7 +110,7 @@ export default function ActuatorPage() {
   const pendingEmergencyRef = useRef(null);
 
   useEffect(() => {
-    if (!authLoading && !isAuthenticated) router.push('/login');
+    if (!authLoading && !isAuthenticated) router.replace('/login');
   }, [authLoading, isAuthenticated, router]);
 
   useEffect(() => {

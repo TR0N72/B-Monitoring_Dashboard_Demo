@@ -59,40 +59,48 @@ export default function NodeDetailsPage() {
   const router = useRouter();
   const params = useParams();
   const [device, setDevice] = useState(null);
+  const [loadStatus, setLoadStatus] = useState('loading');
   const [readings, setReadings] = useState([]);
   const [latestFuzzy, setLatestFuzzy] = useState(null);
 
   useEffect(() => {
-    if (!authLoading && !isAuthenticated) router.push('/login');
+    if (!authLoading && !isAuthenticated) router.replace('/login');
   }, [authLoading, isAuthenticated, router]);
 
   useEffect(() => {
     if (!isAuthenticated || !params.id) return;
+    let ignore = false;
     async function fetchDevice() {
       try {
         const res = await apiFetch(`/api/devices/${params.id}`);
         if (res.ok) {
           const data = await res.json();
+          if (ignore) return;
           const dev = data.device || data;
           setDevice(dev);
 
           const hr = await apiFetch(`/api/sensors/history?device_id=${encodeURIComponent(dev.node_id || params.id)}&limit=200`);
           if (hr.ok) {
             const hj = await hr.json();
+            if (ignore) return;
             setReadings(hj.data || hj.readings || []);
           }
 
           const fr = await apiFetch(`/api/dss?device_id=${encodeURIComponent(dev.node_id || params.id)}&limit=1`);
           if (fr.ok) {
             const fj = await fr.json();
-            if (fj.data?.length) setLatestFuzzy(fj.data[0]);
+            if (!ignore && fj.data?.length) setLatestFuzzy(fj.data[0]);
           }
+        } else if (!ignore) {
+          setLoadStatus(res.status === 404 ? 'notfound' : 'error');
         }
       } catch (err) {
         console.error('Failed to fetch device:', err);
+        if (!ignore) setLoadStatus('error');
       }
     }
     fetchDevice();
+    return () => { ignore = true; };
   }, [isAuthenticated, params.id, apiFetch]);
 
   const nodeId = device?.node_id || params.id;
@@ -122,7 +130,9 @@ export default function NodeDetailsPage() {
           <div className="main-canvas">
             <TopAppBar />
             <div className="scrollable-content" style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-secondary)' }}>
-              <p>Device not found or still loading...</p>
+              <p role={loadStatus === 'loading' ? undefined : 'alert'}>
+                {loadStatus === 'loading' ? 'Loading device...' : loadStatus === 'notfound' ? 'Device not found.' : 'Failed to load device. Try again later.'}
+              </p>
             </div>
           </div>
         </main>

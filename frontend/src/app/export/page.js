@@ -34,12 +34,13 @@ export default function ExportLogsPage() {
   const [endDate, setEndDate] = useState(() => getIsoDate(new Date()));
   const [activePreset, setActivePreset] = useState('Last 7 Days');
   const [downloading, setDownloading] = useState(false);
+  const [exportError, setExportError] = useState('');
   const [checkedParams, setCheckedParams] = useState(
     Object.fromEntries(parameters.map(p => [p.key, p.checked]))
   );
 
   useEffect(() => {
-    if (!authLoading && !isAuthenticated) router.push('/login');
+    if (!authLoading && !isAuthenticated) router.replace('/login');
   }, [authLoading, isAuthenticated, router]);
 
   if (authLoading || !isAuthenticated) return null;
@@ -73,6 +74,7 @@ export default function ExportLogsPage() {
 
   const handleDownload = async () => {
     setDownloading(true);
+    setExportError('');
     try {
       const cols = Object.keys(checkedParams).filter(k => checkedParams[k]).join(',');
       const res = await apiFetch(`/api/logs/export?type=${exportType}&start_date=${encodeURIComponent(startDate)}&end_date=${encodeURIComponent(endDate)}&columns=${encodeURIComponent(cols)}`);
@@ -84,9 +86,12 @@ export default function ExportLogsPage() {
         a.download = `bmonitor-${exportType}-${startDate}-to-${endDate}.csv`;
         a.click();
         window.URL.revokeObjectURL(url);
+      } else {
+        setExportError(`Export failed (HTTP ${res.status}). Try a shorter date range.`);
       }
     } catch (err) {
       console.error('Export failed:', err);
+      setExportError('Export failed. Check your connection and try again.');
     } finally {
       setDownloading(false);
     }
@@ -198,7 +203,7 @@ export default function ExportLogsPage() {
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
                     {downloading ? 'Compiling Export…' : 'Download CSV File'}
                   </button>
-                  <div className="helper-text">Large exports may take a few moments to compile.</div>
+                  <div className="helper-text" role={exportError ? 'alert' : undefined}>{exportError || 'Large exports may take a few moments to compile.'}</div>
                 </div>
               </div>
             </div>

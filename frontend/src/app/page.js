@@ -23,7 +23,7 @@ export default function DashboardPage() {
   const [readingsMap, setReadingsMap] = useState({});
   const [logs, setLogs] = useState([]);
   const [loadingData, setLoadingData] = useState(true);
-  const lastWsTimestampRef = useRef(null);
+  const lastWsTimestampRef = useRef({});
   const [viewMode, setViewMode] = useState(() => {
     try { return typeof window !== 'undefined' && localStorage.getItem('bmon_dash_view') === 'table' ? 'table' : 'cards'; } catch { return 'cards'; }
   });
@@ -34,7 +34,7 @@ export default function DashboardPage() {
 
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
-      router.push('/login');
+      router.replace('/login');
     }
   }, [authLoading, isAuthenticated, router]);
 
@@ -82,10 +82,10 @@ export default function DashboardPage() {
     if (!payload || typeof payload !== 'object') return;
 
     const ts = payload.recorded_at || payload.created_at || null;
-    if (ts && ts === lastWsTimestampRef.current) return;
-    lastWsTimestampRef.current = ts;
-
     const key = payload.node_id || payload.device_id;
+    if (ts && ts === lastWsTimestampRef.current[key]) return;
+    lastWsTimestampRef.current[key] = ts;
+
     if (key) {
       setReadingsMap((prev) => ({ ...prev, [key]: payload }));
     }
